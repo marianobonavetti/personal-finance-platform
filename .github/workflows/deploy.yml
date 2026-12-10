@@ -1,0 +1,54 @@
+name: Deploy
+
+# Publishes the BFF and the PWA to Cloudflare after CI passes on main.
+# Needs the CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID repository secrets and
+# the SUPABASE_URL, ALLOWED_ORIGINS and VITE_API_URL repository variables.
+# Runs only when the DEPLOY_ENABLED repository variable is "true".
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+env:
+  WRANGLER_SEND_METRICS: 'false'
+  CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+  CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+jobs:
+  deploy:
+    if: github.event.workflow_run.conclusion == 'success' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Deploy API
+        working-directory: apps/api
+        run: >-
+          pnpm exec wrangler deploy
+          --var VERSION:${{ github.event.workflow_run.head_sha }}
+          --var SUPABASE_URL:${{ vars.SUPABASE_URL }}
+          --var ALLOWED_ORIGINS:${{ vars.ALLOWED_ORIGINS }}
+      - name: Build web
+        working-directory: apps/web
+        run: pnpm build
+        env:
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
+      - name: Deploy web
+        working-directory: apps/web
+        run: pnpm exec wrangler deploy
