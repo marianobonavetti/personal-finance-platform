@@ -29,9 +29,12 @@ pnpm build
 
 cp apps/api/.dev.vars.example apps/api/.dev.vars
 cp apps/web/.env.example apps/web/.env.local
-pnpm dev:api      # http://localhost:8787
+pnpm dev:api      # http://localhost:8787 (needs Supabase settings in .dev.vars)
 pnpm dev:web      # http://localhost:5173
 ```
+
+Without a Supabase project, run `pnpm dev:api:memory` instead of `pnpm dev:api`: the
+API keeps data in memory and any email signs in with the password `dev`.
 
 ## Deploy
 

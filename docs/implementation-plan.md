@@ -34,9 +34,9 @@ Needed from Marian to close phase 0 (not to merge the PR):
 Goal: record a cash expense on the phone in airplane mode and see it on the server
 when the network comes back.
 
-Shipped in two pull requests: **1a** (sync core and BFF: domain codecs, use cases,
-protocol, migration, Postgres adapter, auth and sync endpoints) and **1b** (the web
-client: SQLite WASM store, outbox, sync loop and screens).
+Built in two steps, both in PR 2: **1a** (sync core and BFF: domain codecs, use
+cases, protocol, migration, Postgres adapter, auth and sync endpoints) and **1b**
+(the web client: SQLite WASM store, outbox, sync loop and screens).
 
 - `packages/application`: use cases (`RecordExpense`, `EditTransaction`,
   `VoidTransaction`, `ListTransactions`, `ApplyPush`, `PullChanges`) and their ports

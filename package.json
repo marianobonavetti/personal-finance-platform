@@ -17,7 +17,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "depcheck": "depcruise packages apps --config .dependency-cruiser.cjs",
-    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm depcheck && pnpm test"
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm depcheck && pnpm test",
+    "dev:api:memory": "pnpm --filter @pfp/api dev:memory"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
