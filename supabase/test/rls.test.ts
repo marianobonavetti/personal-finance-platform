@@ -45,12 +45,10 @@ describe('row level security', () => {
     ).rejects.toThrow(/row-level security/);
   });
 
-  it('silently ignores updates and deletes on other users rows', async () => {
+  it('silently ignores updates on other users rows', async () => {
     await asUser(db, alice, async (tx) => {
       const updated = await tx.query(`update accounts set name = 'x' where id = $1`, [bobBank]);
-      const deleted = await tx.query('delete from accounts where id = $1', [bobBank]);
       expect(updated.affectedRows).toBe(0);
-      expect(deleted.affectedRows).toBe(0);
     });
     const bobRows = await asUser(db, bob, (tx) =>
       tx.query<{ name: string }>('select name from accounts'),
@@ -89,5 +87,37 @@ describe('row level security', () => {
         ),
       ),
     ).rejects.toThrow(/check constraint/);
+  });
+});
+
+describe('sync columns', () => {
+  it('moves a row to a new sync position on every update', async () => {
+    const db = await createMigratedDatabase();
+    await db.query('insert into auth.users (id) values ($1)', [alice]);
+    await openAccount(db, alice, aliceCash, 'Efectivo');
+
+    const seqOf = async () =>
+      (
+        await asUser(db, alice, (tx) =>
+          tx.query<{ sync_seq: string }>('select sync_seq from accounts where id = $1', [
+            aliceCash,
+          ]),
+        )
+      ).rows[0]?.sync_seq;
+
+    const before = Number(await seqOf());
+    await asUser(db, alice, (tx) =>
+      tx.query(`update accounts set name = 'Billetera' where id = $1`, [aliceCash]),
+    );
+    expect(Number(await seqOf())).toBeGreaterThan(before);
+  });
+
+  it('does not allow physical deletes from the app role', async () => {
+    const db = await createMigratedDatabase();
+    await db.query('insert into auth.users (id) values ($1)', [alice]);
+    await openAccount(db, alice, aliceCash, 'Efectivo');
+    await expect(
+      asUser(db, alice, (tx) => tx.query('delete from accounts where id = $1', [aliceCash])),
+    ).rejects.toThrow(/permission denied/);
   });
 });

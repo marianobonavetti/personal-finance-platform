@@ -38,12 +38,14 @@ pnpm dev:web      # http://localhost:5173
 `.github/workflows/deploy.yml` publishes both apps to Cloudflare after CI passes on
 `main`, once these are configured in the repository settings:
 
-- Secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`.
-- Variables: `DEPLOY_ENABLED=true`, `SUPABASE_URL`, `ALLOWED_ORIGINS` (the web app
-  URL) and `VITE_API_URL` (the API URL).
+- Secrets: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `DATABASE_URL`
+  (Supabase transaction pooler, port 6543) and `SUPABASE_DB_URL` (session pooler,
+  port 5432, used for migrations).
+- Variables: `DEPLOY_ENABLED=true`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`,
+  `ALLOWED_ORIGINS` (the web app URL) and `VITE_API_URL` (the API URL).
 
-Database migrations live in `supabase/migrations` and are applied with the
-Supabase CLI (`supabase db push`).
+Database migrations live in `supabase/migrations`; the deploy workflow applies them
+with `supabase db push` before publishing the API.
 
 ## Conventions
 

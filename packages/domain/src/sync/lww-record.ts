@@ -41,3 +41,20 @@ export function mergeChange(current: LwwRecord, changed: Fields, hlc: string): M
 
   return { record: { fields, versions }, appliedFields };
 }
+
+/**
+ * Merges a whole record received from another replica, field by field, using each
+ * field's own version. Commutative, associative and idempotent.
+ */
+export function mergeRecords(current: LwwRecord, incoming: LwwRecord): MergeResult {
+  let record = current;
+  const appliedFields: string[] = [];
+  for (const [name, hlc] of Object.entries(incoming.versions)) {
+    const value = incoming.fields[name];
+    if (value === undefined) continue;
+    const result = mergeChange(record, { [name]: value }, hlc);
+    record = result.record;
+    appliedFields.push(...result.appliedFields);
+  }
+  return { record, appliedFields };
+}

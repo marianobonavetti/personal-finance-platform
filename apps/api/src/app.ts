@@ -1,15 +1,22 @@
+import type { ApplyPush, PullChanges } from '@pfp/application';
 import { DomainError } from '@pfp/domain';
 import { Hono } from 'hono';
 import { cors } from 'hono/cors';
 import { HTTPException } from 'hono/http-exception';
 import type { AppEnv } from './app-env.js';
+import type { AuthGateway } from './auth/auth-gateway.js';
 import { requireAuth } from './auth/require-auth.js';
 import type { TokenVerifier } from './auth/token-verifier.js';
+import { authRoutes } from './routes/auth.js';
 import { healthRoutes } from './routes/health.js';
 import { meRoutes } from './routes/me.js';
+import { syncRoutes } from './routes/sync.js';
 
 export interface AppDependencies {
   readonly tokenVerifier: TokenVerifier;
+  readonly authGateway: AuthGateway;
+  readonly applyPush: ApplyPush;
+  readonly pullChanges: PullChanges;
   readonly allowedOrigins: readonly string[];
   readonly version: string;
 }
@@ -26,15 +33,18 @@ export function createApp(deps: AppDependencies) {
     cors({
       origin: (origin) => (deps.allowedOrigins.includes(origin) ? origin : null),
       allowHeaders: ['Authorization', 'Content-Type'],
+      allowMethods: ['GET', 'POST', 'OPTIONS'],
       maxAge: 600,
     }),
   );
 
   app.route('/health', healthRoutes(deps.version));
+  app.route('/v1/auth', authRoutes(deps.authGateway, deps.tokenVerifier));
 
   const v1 = new Hono<AppEnv>();
   v1.use('*', requireAuth(deps.tokenVerifier));
   v1.route('/me', meRoutes());
+  v1.route('/sync', syncRoutes(deps.applyPush, deps.pullChanges));
   app.route('/v1', v1);
 
   app.notFound((c) => c.json({ error: { code: 'not_found' } }, 404));
