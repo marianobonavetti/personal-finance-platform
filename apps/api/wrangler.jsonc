@@ -1,0 +1,13 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "pfp-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": { "enabled": true },
+  "vars": {
+    // Public values. Secrets go through `wrangler secret put` or `.dev.vars`.
+    "SUPABASE_URL": "https://YOUR-PROJECT-REF.supabase.co",
+    "ALLOWED_ORIGINS": "http://localhost:5173,http://localhost:4173",
+  },
+}
