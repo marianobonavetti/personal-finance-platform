@@ -1,6 +1,7 @@
 export * from './shared/domain-error.js';
 export * from './shared/identifiers.js';
 export * from './shared/local-date.js';
+export * from './shared/uuid-v7.js';
 export * from './money/currency.js';
 export * from './money/money.js';
 export * from './account/account.js';
@@ -8,3 +9,4 @@ export * from './category/category.js';
 export * from './transaction/transaction.js';
 export * from './sync/hybrid-logical-clock.js';
 export * from './sync/lww-record.js';
+export * from './sync/synced-entities.js';

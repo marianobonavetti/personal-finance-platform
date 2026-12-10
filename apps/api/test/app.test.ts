@@ -1,24 +1,7 @@
-import { UserId } from '@pfp/domain';
 import { describe, expect, it } from 'vitest';
-import { createApp } from '../src/app.js';
-import { InvalidTokenError, type TokenVerifier } from '../src/auth/token-verifier.js';
+import { createTestApp, userId } from './test-app.js';
 
-const userId = UserId('0193b9a0-0000-7000-8000-000000000001');
-
-const fakeVerifier: TokenVerifier = {
-  verify(token) {
-    if (token === 'good-token') {
-      return Promise.resolve({ id: userId, email: 'someone@example.com' });
-    }
-    return Promise.reject(new InvalidTokenError('unknown token'));
-  },
-};
-
-const app = createApp({
-  tokenVerifier: fakeVerifier,
-  allowedOrigins: ['https://app.example.com'],
-  version: 'test',
-});
+const { app } = createTestApp();
 
 describe('API', () => {
   it('reports health without authentication', async () => {

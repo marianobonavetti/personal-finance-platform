@@ -8,6 +8,7 @@
   "vars": {
     // Public values. Secrets go through `wrangler secret put` or `.dev.vars`.
     "SUPABASE_URL": "https://YOUR-PROJECT-REF.supabase.co",
+    "SUPABASE_PUBLISHABLE_KEY": "sb_publishable_REPLACE_ME",
     "ALLOWED_ORIGINS": "http://localhost:5173,http://localhost:4173",
   },
 }

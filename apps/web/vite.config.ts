@@ -3,6 +3,9 @@ import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
+  // sqlite-wasm loads its .wasm file relative to its own module: do not pre-bundle it.
+  optimizeDeps: { exclude: ['@sqlite.org/sqlite-wasm'] },
+  worker: { format: 'es' },
   plugins: [
     react(),
     VitePWA({
@@ -30,7 +33,8 @@ export default defineConfig({
       },
       workbox: {
         // The app shell is precached; API calls always go to the network.
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2,wasm}'],
+        maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
         navigateFallback: '/index.html',
       },
     }),

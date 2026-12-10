@@ -34,6 +34,10 @@ Needed from Marian to close phase 0 (not to merge the PR):
 Goal: record a cash expense on the phone in airplane mode and see it on the server
 when the network comes back.
 
+Built in two steps, both in PR 2: **1a** (sync core and BFF: domain codecs, use
+cases, protocol, migration, Postgres adapter, auth and sync endpoints) and **1b**
+(the web client: SQLite WASM store, outbox, sync loop and screens).
+
 - `packages/application`: use cases (`RecordExpense`, `EditTransaction`,
   `VoidTransaction`, `ListTransactions`, `ApplyPush`, `PullChanges`) and their ports
   (repositories, `Clock`, `IdGenerator`, `ChangeLog`).
@@ -41,6 +45,11 @@ when the network comes back.
   `GET /v1/sync/pull?cursor=`, shared by web and api.
 - Sync model: client outbox with idempotent `opId`, per-field LWW with HLC,
   tombstones for deletes, a server-side change sequence used as pull cursor.
+  Re-sending a change is a no-op because a field only changes when the incoming
+  HLC is newer, so the server needs no table of applied operations. Pushes for
+  one user are serialized with an advisory lock so the cursor never skips rows.
+  Every merged record is re-validated by the domain before it is stored; invalid
+  changes are rejected one by one without failing the rest of the push.
 - `packages/adapters-postgres`: Drizzle schema mirroring the migrations; each request
   runs in a transaction with `set local role authenticated` and
   `request.jwt.claims` set, so RLS applies to the BFF as well.

@@ -1,9 +1,8 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { registerSW } from 'virtual:pwa-register';
-import { ApiClient } from './api/api-client.js';
 import { App } from './app/App.js';
-import { config } from './config.js';
+import { createBffClient } from './app/services.js';
 import './styles.css';
 
 registerSW({ immediate: true });
@@ -15,6 +14,6 @@ if (!root) {
 
 createRoot(root).render(
   <StrictMode>
-    <App api={new ApiClient(config.apiUrl)} />
+    <App api={createBffClient()} />
   </StrictMode>,
 );

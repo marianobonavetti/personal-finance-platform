@@ -8,5 +8,8 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.3"
+  },
+  "exports": {
+    "./testing": "./test/database.ts"
   }
 }
